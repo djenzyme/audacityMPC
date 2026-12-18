@@ -1,7 +1,7 @@
 Test version. Audacity 4.0.2 for ARM64, full screen on the MPC Live III.
 
-Changes since v0.3
-- Menus and submenus open with one tap and stay open. No more black edge around menus.
+Changes since v0.3 (v0.4 had these too, except switching between open menus with one tap)
+- Menus and submenus open with one tap and stay open, also when switching from one menu to another. No more black edge around menus.
 - File windows stay on the drive: "Computer" is gone, with a shortcut to the projects folder in its place.
 - Tapping files and folders no longer opens the on-screen keyboard.
 - Pinch zoom is faster.

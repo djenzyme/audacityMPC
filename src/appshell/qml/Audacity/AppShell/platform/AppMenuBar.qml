@@ -42,8 +42,8 @@ Item {
         appMenuAreaRect: Qt.rect(root.x, root.y, root.width, root.height)
         openedMenuAreaRect: prv.openedArea(menuLoader)
 
-        onOpenMenuRequested: function (menuId) {
-            prv.openMenu(menuId)
+        onOpenMenuRequested: function (menuId, byHover) {
+            prv.openMenu(menuId, byHover)
         }
 
         onCloseOpenedMenuRequested: {

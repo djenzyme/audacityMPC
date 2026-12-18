@@ -102,6 +102,9 @@ H
 	check "touch run: every tap changed the picture" 'ok=1; p=; for f in $(ls "$RES"/touch-*.png | sort -V); do [ -n "$p" ] && cmp -s "$p" "$f" && ok=0; p=$f; done; [ $ok = 1 ]'
 	(cd "$CARD" && find . -name "*.aup4*") > "$RES/touch-projects.txt"
 	check "touch run: project saved under the typed name" 'ls "$CARD"/Audacity4/Projects/mpc.aup4'
+	# the part of the screen a menu covers: must differ between "menu open" and "menus closed"
+	area() { convert "$RES"/touch-*-"$1".png -crop 150x80+190+100 +repage rgb:- | sha256sum; }
+	check "touch run: menu stays open when switched to with one tap" '[ "$(area select-menu)" != "$(area close-menu)" ]'
 	check "touch run: nothing left mounted"      '! grep -q /tmp/audacity-mpc /proc/mounts'
 else
 	echo "SKIP touch run: no virtual screen or touch on this machine ($(uname -r), vkms: ${vk:-no})" | tee -a "$RES/result.txt"
