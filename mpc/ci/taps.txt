@@ -22,7 +22,7 @@ cancel 921 636
 preferences 1244 119
 @play
 @stop
-@record
-@stop
 @play-start
+@stop
+@record
 @stop
