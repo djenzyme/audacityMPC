@@ -1,0 +1,59 @@
+name: Audacity for MPC Live III
+
+# Packs the official Audacity ARM64 release as an MPC launcher (see mpc/), runs it on a stand-in for
+# the MPC, and publishes a GitHub Release when mpc/VERSION holds a version that has no release yet.
+# Logs and screenshots of the test go to the branch ci-results.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [mpc]
+    paths: ["mpc/**", ".github/workflows/build-mpc.yml"]
+
+concurrency:
+  group: build-mpc
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    permissions:
+      contents: write   # releases, ci-results branch
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/results"
+          bash mpc/ci/build.sh "$RUNNER_TEMP/out" 2>&1 | tee "$RUNNER_TEMP/results/build-log.txt"
+      - name: Test on a stand-in MPC
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q busybox-static exfatprogs imagemagick
+          sudo bash mpc/ci/test.sh "$RUNNER_TEMP/out" "$RUNNER_TEMP/results"
+      - name: Keep logs and screenshots
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/results" && sudo chown -R "$USER" . && rm -rf .git
+          echo "$GITHUB_SHA" > commit.txt
+          git init -q -b ci-results && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Results for $GITHUB_SHA [skip ci]"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" ci-results
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Audacity-MPC-Launcher
+          path: ${{ runner.temp }}/out
+          compression-level: 0
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(tr -d ' \r\n' < mpc/VERSION)
+          if gh release view "$tag" > /dev/null 2>&1; then echo "$tag already released"; exit 0; fi
+          zip="Audacity-MPC-Live-III-$tag.zip"
+          (cd "$RUNNER_TEMP/out" && zip -qr "$GITHUB_WORKSPACE/$zip" Launchers)
+          pre=""; case "$tag" in v0.*) pre="--prerelease";; esac
+          gh release create "$tag" "$zip" --target "$GITHUB_SHA" $pre \
+            --title "Audacity for MPC Live III $tag" --notes-file mpc/RELEASE_NOTES.md

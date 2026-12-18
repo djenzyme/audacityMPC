@@ -1,0 +1,101 @@
+#!/bin/bash
+# Runs inside the bundled system (chroot): starts the display server (weston), then Audacity.
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+APP=/opt/audacity
+L=/dev/null; WL=/dev/null; AL=/dev/null
+if [ "$MPC_LOGS" = 1 ]; then
+	L="$MPC_APP_DIR/logs/session.txt"; WL="$MPC_APP_DIR/logs/weston.txt"; AL="$MPC_APP_DIR/logs/audacity.txt"
+fi
+exec >> "$L" 2>&1 < /dev/null
+echo "session $(date) $(cat /opt/mpc/VERSION)"
+grep " /Drive " /proc/mounts
+df -h /Drive | tail -1
+probe="$MPC_APP_DIR/user/.write-test"
+if echo ok > "$probe" && [ "$(cat "$probe")" = ok ]; then echo "drive: read/write OK"; else echo "drive: NOT WRITABLE"; fi
+rm -f "$probe"
+
+export XDG_RUNTIME_DIR=/tmp/runtime XDG_CACHE_HOME=/tmp/cache
+export XDG_CONFIG_HOME="$MPC_APP_DIR/user/config" XDG_DATA_HOME="$MPC_APP_DIR/user/data"
+export HOME=/Drive LANG=C.UTF-8
+mkdir -p -m 700 $XDG_RUNTIME_DIR; mkdir -p $XDG_CACHE_HOME "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
+chmod 1777 /tmp
+# Documents = top of the drive, so projects go to <drive>/Audacity4/Projects
+cat > "$XDG_CONFIG_HOME/user-dirs.dirs" <<-EOF
+	XDG_DOCUMENTS_DIR="/Drive"
+	XDG_MUSIC_DIR="/Drive"
+	XDG_DOWNLOAD_DIR="/Drive"
+EOF
+
+backend="${MPC_BACKEND:-drm}"
+output=DSI-1; [ "$backend" = headless ] && output=headless
+cat > /tmp/weston.ini <<-EOF
+	[core]
+	shell=kiosk-shell.so
+	idle-time=0
+	require-input=false
+	[shell]
+	locking=false
+	[output]
+	name=$output
+	transform=$MPC_ROTATION
+EOF
+
+WPID=
+start_weston() {   # <seat backend> <renderer>
+	echo "weston: seat=$1 renderer=$2"
+	rm -f $XDG_RUNTIME_DIR/wayland-mpc*
+	local args=(--config=/tmp/weston.ini --backend=$backend --renderer=$2 --socket=wayland-mpc)
+	if [ "$backend" = headless ]; then
+		args+=(--width=800 --height=1280 --transform="$MPC_ROTATION" --debug)
+	else
+		# the card that drives the panel (the graphics chip has a card of its own, without outputs)
+		local c=/sys/class/drm/card0-DSI-1; [ -e $c ] || c=$(ls -d /sys/class/drm/card*-* 2>/dev/null | head -1)
+		c=${c##*/}; args+=(--drm-device="${c%%-*}")
+	fi
+	echo "==== seat=$1 renderer=$2" >> "$WL"
+	LIBSEAT_BACKEND=$1 SEATD_VTBOUND=0 weston "${args[@]}" >> "$WL" 2>&1 &
+	WPID=$!
+	for i in $(seq 100); do
+		[ -S $XDG_RUNTIME_DIR/wayland-mpc ] && { sleep 0.5; kill -0 $WPID 2>/dev/null && return 0; }
+		kill -0 $WPID 2>/dev/null || break
+		sleep 0.1
+	done
+	kill -9 $WPID 2>/dev/null; wait $WPID 2>/dev/null
+	echo "weston did not start this way"
+	return 1
+}
+
+case "$MPC_RENDERER" in
+	gl)       tries="noop:gl builtin:gl";;
+	software) tries="noop:pixman builtin:pixman";;
+	*)        tries="noop:gl builtin:gl noop:pixman builtin:pixman";;
+esac
+ok=0
+for t in $tries; do
+	if start_weston "${t%%:*}" "${t##*:}"; then ok=1; break; fi
+done
+[ $ok = 1 ] || { echo "no display"; exit 1; }
+[ "${t##*:}" = pixman ] && export QT_QUICK_BACKEND=software
+
+export WAYLAND_DISPLAY=wayland-mpc
+export AU_QT_QPA_PLATFORM=wayland QT_QPA_PLATFORM=wayland
+export QT_WAYLAND_DISABLE_WINDOWDECORATION=1 QT_SCALE_FACTOR="$MPC_SCALE"
+aplay -l 2>/dev/null | grep '^card'
+
+cd /Drive
+args=(); [ -n "$MPC_TEST_OPEN" ] && args=("$MPC_TEST_OPEN")
+LD_LIBRARY_PATH="$APP/lib:$APP/fallback/libjack.so.0:$APP/fallback/libnss3.so" \
+	$APP/bin/audacity4portable "${args[@]}" >> "$AL" 2>&1 &
+PID=$!
+echo "Audacity pid $PID"
+/opt/mpc/mpc-exit-button $PID "$MPC_EXIT_NOTE" "$MPC_EXIT_HOLD_MS" "$L" /dev/input/event2 &
+[ -n "$MPC_TEST_HOOK" ] && "$MPC_TEST_HOOK" $PID &
+wait $PID
+status=$?
+if [ $status -gt 128 ]; then echo "Audacity ended by signal $((status - 128))"; else echo "Audacity exited with status $status"; fi
+sync
+kill $WPID 2>/dev/null
+for i in $(seq 30); do kill -0 $WPID 2>/dev/null || break; sleep 0.1; done
+kill -9 $WPID 2>/dev/null
+pkill -9 crashpad 2>/dev/null
+exit 0
