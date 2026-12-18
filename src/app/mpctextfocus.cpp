@@ -9,6 +9,7 @@
 #include <QGuiApplication>
 #include <QInputMethodQueryEvent>
 #include <QQuickItem>
+#include <QQuickWindow>
 #include <QWidget>
 #include <QWindow>
 
