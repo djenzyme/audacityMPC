@@ -5,6 +5,7 @@
 
 #include <QGuiApplication>
 #include <QSocketNotifier>
+#include <QTimer>
 #include <QWindow>
 
 #include <sys/socket.h>
@@ -25,6 +26,7 @@ using namespace muse;
 using namespace muse::actions;
 
 static const char* SOCKET_PATH = "/tmp/mpc-cmd";
+static constexpr int STEP_MS = 150; // stopping takes effect a moment later
 
 static void dispatch(const modularity::ContextPtr& ctx, const char* query)
 {
@@ -95,10 +97,18 @@ void MpcControls::handle(const QByteArray& command)
         return;
     }
 
-    // The MPC Live III's play button arrives as PLAY START, so both do the same
-    if (command == "play" || command == "play-start") {
+    if (command == "play") {
         dispatch(ctx, "action://playback/toggle-play-pause"); // pauses and resumes a recording, too
     } else if (command == "record") {
         dispatch(ctx, "action://record/start"); // again: stops
+    } else if (command == "play-start") {
+        // always from the beginning, as on the MPC
+        auto recorder = modularity::ioc(ctx)->resolve<record::IRecordController>("app");
+        if (recorder && recorder->isRecording()) {
+            return;
+        }
+        dispatch(ctx, "action://playback/stop");
+        QTimer::singleShot(STEP_MS, this, [ctx]() { dispatch(ctx, "action://playback/rewind-start"); });
+        QTimer::singleShot(2 * STEP_MS, this, [ctx]() { dispatch(ctx, "action://playback/toggle-play-pause"); });
     }
 }

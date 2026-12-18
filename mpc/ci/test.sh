@@ -108,6 +108,7 @@ H
 	area() { convert "$RES"/touch-*-"$1".png -crop 150x80+190+100 +repage rgb:- | sha256sum; }
 	check "touch run: menu stays open when switched to with one tap" '[ "$(area select-menu)" != "$(area close-menu)" ]'
 	check "touch run: MPC buttons reach Audacity" '(for a in playback/toggle-play-pause playback/rewind-start record/start; do grep -q "try call action: action://$a" "$RES/touch-audacity.txt" || exit 1; done)'
+	check "touch run: PLAY START goes to the beginning, then plays" 'sed "s/\x1b\[[0-9;]*m//g" "$RES/touch-audacity.txt" | grep -A12 "MPC button: play-start" | grep -o "playback/stop\|rewind-start\|toggle-play-pause" | head -3 | tr "\n" " " | grep -q "playback/stop rewind-start toggle-play-pause"'
 	check "touch run: nothing left mounted"      '! grep -q /tmp/audacity-mpc /proc/mounts'
 else
 	echo "SKIP touch run: no virtual screen or touch on this machine ($(uname -r), vkms: ${vk:-no})" | tee -a "$RES/result.txt"

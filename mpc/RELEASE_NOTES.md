@@ -5,9 +5,11 @@ Opens, records, saves and exports on the drive it is installed on.
 kept), switch on Enhancements, **save your MPC project**, and start Audacity from the Launchers page. Details in
 `README.txt`.
 
+v1.0.1: PLAY START always plays from the beginning, as on the MPC (in v1.0 it paused).
+
 Changes since v0.6
-- PLAY and PLAY START both play, pause and continue. STOP stops; pressed again it goes back to the beginning. Hold STOP for
-  1 second to quit.
+- STOP pressed again when nothing is playing goes back to the beginning. PLAY plays and pauses, PLAY START always plays from
+  the beginning. Hold STOP for 1 second to quit.
 - No more black edges around pop-up panels.
 - No log files by default, to spare the SD card (`LOGS=1` in `run.sh` turns them on).
 

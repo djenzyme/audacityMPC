@@ -21,9 +21,10 @@ Tap with two fingers     on-screen keyboard on / off
 The keyboard also opens by itself when you tap a text field or save. Shift, Ctrl and Alt last for one key.
 
 MPC BUTTONS
-PLAY, PLAY START   play, pause, continue (also while recording)
-STOP               stop playing or recording; again: back to the beginning; hold 1 second to quit
-REC                start and stop recording
+PLAY         play, pause, continue (also while recording)
+PLAY START   play from the beginning
+STOP         stop playing or recording; again: back to the beginning; hold 1 second to quit
+REC          start and stop recording
 
 FILES
 Audacity reads and writes the drive it is installed on. Inside Audacity that drive is called /Drive,

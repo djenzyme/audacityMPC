@@ -24,3 +24,5 @@ preferences 1244 119
 @stop
 @record
 @stop
+@play-start
+@stop
