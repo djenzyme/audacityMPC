@@ -2,5 +2,7 @@ dark 667 363
 next1 892 646
 next2 892 646
 next3 892 646
-next4 892 646
+skip 892 646
+accept 892 646
 file-menu 21 18
+open 60 95
