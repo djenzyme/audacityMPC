@@ -1,5 +1,5 @@
 diff --git a/framework/interactive/internal/interactive.cpp b/framework/interactive/internal/interactive.cpp
-index 7bcb692..a506427 100644
+index 7bcb692..9fe07d2 100644
 --- a/framework/interactive/internal/interactive.cpp
 +++ b/framework/interactive/internal/interactive.cpp
 @@ -22,6 +22,7 @@
@@ -10,7 +10,18 @@ index 7bcb692..a506427 100644
  #include <QColorDialog>
  #include <QDialog>
  #include <QFileDialog>
-@@ -456,6 +457,9 @@ io::path_t Interactive::selectSavingFileSync(const std::string& title, const io:
+@@ -438,7 +439,9 @@ io::paths_t Interactive::selectOpeningFilesSync(const std::string& title, const
+     return paths;
+ #else
+     NOT_SUPPORTED;
+-    return io::paths_t{ selectOpeningFileSync(title, dir, filter, options) };
++    // MPC: cancelling must give no files, not one without a name
++    const io::path_t path = selectOpeningFileSync(title, dir, filter, options);
++    return path.empty() ? io::paths_t{} : io::paths_t{ path };
+ #endif
+ }
+ 
+@@ -456,6 +459,9 @@ io::path_t Interactive::selectSavingFileSync(const std::string& title, const io:
      UriQuery q
          = makeSelectFileQuery(FileDialogMode::SaveFile, title, dir, filter, !confirmOverwrite ? QFileDialog::DontConfirmOverwrite : 0);
  

@@ -370,7 +370,8 @@ void ProjectActionsController::open(const muse::actions::ActionData& args)
     const muse::io::paths_t filePaths = url.isLocalFile() ? muse::io::paths_t { muse::io::path_t(url) } : selectOpeningFiles();
 
     if (filePaths.empty()) {
-        ret = make_ret(Ret::Code::Cancel);
+        // MPC: cancelled, stay where we are
+        return;
     } else if (filePaths.size() > 1) {
         auto projectIt = std::find_if(filePaths.cbegin(), filePaths.cend(), [](const auto& filePath) {
             return au::project::isAudacityFile(filePath);
