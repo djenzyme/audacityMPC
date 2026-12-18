@@ -255,6 +255,9 @@ void StartupScenario::showStartupDialogsIfNeed(StartupModeType)
 
     const auto showWelcomeDialogIfNeed = [this]() {
         const auto showWelcomePage = [this]() {
+            // MPC: the welcome pages only link to videos, cloud accounts and shops on the web
+            return;
+
             const std::string welcomeDialogLastShownVersion(configuration()->welcomeDialogLastShownVersion());
             const std::string currentAudacityVersion(configuration()->audacityVersion());
 

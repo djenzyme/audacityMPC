@@ -1,8 +1,10 @@
 dark 667 363
 next1 892 646
 next2 892 646
-next3 892 646
-skip 892 646
 accept 892 646
 file-menu 21 18
-open 60 95
+save 60 225
+key-m 745 229
+key-p 936 101
+key-c 407 229
+enter 1180 165

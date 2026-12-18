@@ -92,13 +92,15 @@ H
 	chmod 755 /dev/shm/hook.sh; cp "$HERE/taps.txt" /dev/shm/taps
 	python3 "$HERE/fake-touch.py" > "$RES/fake-touch.txt" 2>&1 & TP=$!
 	sleep 2
-	PATH="/tmp/stub:$PATH" MPC_DRM="$(basename "$vk")" MPC_OUTPUT="${con#*-}" MPC_TEST_MODE="73.0 800 840 860 900 1280 1300 1310 1350 -hsync -vsync" \
+	dev=$(basename "$(dirname "$(dirname "$(grep -l "Fake ILI210x" /sys/class/input/event*/device/name)")")")
+	PATH="/tmp/stub:$PATH" MPC_TOUCH="/dev/input/$dev" MPC_DRM="$(basename "$vk")" MPC_OUTPUT="${con#*-}" MPC_TEST_MODE="73.0 800 840 860 900 1280 1300 1310 1350 -hsync -vsync" \
 		MPC_TEST_HOOK=/dev/shm/hook.sh timeout 300 busybox sh "$APPDIR/run.sh"
 	kill $TP
 	for f in session weston audacity; do cp "$APPDIR/logs/$f.txt" "$RES/touch-$f.txt"; done
 	for f in "$CARD"/touch-*.png; do convert "$f" -rotate 90 "$RES/$(basename "$f")"; done
 	check "touch run: drawn the one safe way"    '[ "$(ls "$RES"/touch-*.png | wc -l)" -gt 3 ] && ! grep -q "no display" "$RES/touch-session.txt"'
 	check "touch run: every tap changed the picture" 'ok=1; p=; for f in $(ls "$RES"/touch-*.png | sort -V); do [ -n "$p" ] && cmp -s "$p" "$f" && ok=0; p=$f; done; [ $ok = 1 ]'
+	check "touch run: project saved under the typed name" 'ls "$CARD"/Audacity4/Projects/mpc.aup4'
 	check "touch run: nothing left mounted"      '! grep -q /tmp/audacity-mpc /proc/mounts'
 else
 	echo "SKIP touch run: no virtual screen or touch on this machine ($(uname -r), vkms: ${vk:-no})" | tee -a "$RES/result.txt"

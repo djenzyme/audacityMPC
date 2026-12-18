@@ -4,6 +4,7 @@
 #   Xwayland  one full-screen X11 desktop inside it (Audacity is made for X11 and asks for it)
 #   openbox   window manager: main window full screen, dialogs centred at their own size
 #   Audacity
+# mpc-touch turns fingers into a mouse and keyboard and draws the on-screen keyboard.
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 APP=/opt/audacity
 L=/dev/null; WL=/dev/null; AL=/dev/null
@@ -106,7 +107,8 @@ LD_LIBRARY_PATH="$APP/lib:$APP/fallback/libjack.so.0:$APP/fallback/libnss3.so" \
 	$APP/bin/audacity4portable "${args[@]}" >> "$AL" 2>&1 &
 PID=$!
 echo "Audacity pid $PID"
-/opt/mpc/mpc-exit-button $PID "$MPC_EXIT_NOTE" "$MPC_EXIT_HOLD_MS" "$L" /dev/input/event2 &
+/opt/mpc/mpc-touch $PID "$MPC_ROTATION" "${MPC_TOUCH:-/dev/input/event2}" "${MPC_LONG_PRESS_MS:-600}" &
+/opt/mpc/mpc-exit-button $PID "$MPC_EXIT_NOTE" "$MPC_EXIT_HOLD_MS" "$L" "${MPC_TOUCH:-/dev/input/event2}" $! &
 [ -n "$MPC_TEST_HOOK" ] && "$MPC_TEST_HOOK" $PID &
 wait $PID
 status=$?

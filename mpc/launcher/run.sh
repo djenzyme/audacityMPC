@@ -1,8 +1,8 @@
 #!/bin/sh
 # Audacity launcher for the MPC Live III (MPC 3.11+, Launchers enhancement on).
 # Stops the MPC software, runs Audacity full screen, and restarts the MPC software when Audacity
-# closes (File > Quit, hold STOP for 1 s, or hold three fingers on the screen for 2 s; keep holding
-# 5 s longer to force-quit).
+# closes (File > Exit, hold STOP for 1 s, or hold three fingers on the screen for 2 s; keep holding
+# 5 s longer to force-quit without saving).
 #
 # Works from any drive: everything is read from and written to the drive this folder is on.
 #   <drive>/Launchers/Audacity/system.tar.gz   Audacity and the small Linux system it runs in
@@ -15,6 +15,7 @@
 SCALE=1.25          # size of everything on screen (1 = smallest, 1.5 = large)
 ROTATION=rotate-90  # if the picture is upside down, use rotate-270
 RENDERER=auto       # auto, gl (graphics chip) or software (slow, for troubleshooting)
+LONG_PRESS_MS=600   # hold a finger still this long for a right click (0 = off)
 EXIT_NOTE=0x51      # STOP button
 EXIT_HOLD_MS=1000
 LOGS=1              # 1 = write logs (on for the v0.x test versions); 0 = no logs, spares the card
@@ -91,6 +92,7 @@ mount -o bind /proc "$R/proc" && mount -o bind /sys "$R/sys" && mount -o bind /d
 # where this folder is, as seen from inside
 export MPC_APP_DIR="/Drive/Launchers/$(basename "$D")"
 export MPC_SCALE="$SCALE" MPC_ROTATION="$ROTATION" MPC_RENDERER="$RENDERER" MPC_LOGS="$LOGS"
+export MPC_LONG_PRESS_MS="$LONG_PRESS_MS"
 export MPC_EXIT_NOTE="$EXIT_NOTE" MPC_EXIT_HOLD_MS="$EXIT_HOLD_MS"
 unset LD_LIBRARY_PATH LD_PRELOAD
 chroot "$R" /opt/mpc/session

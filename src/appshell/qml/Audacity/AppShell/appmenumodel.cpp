@@ -249,16 +249,13 @@ MenuItem* AppMenuModel::makeFileMenu()
         makeSeparator(),
 
         makeMenuItem("file-save"),
-        makeMenuItem("file-save-to-cloud"),
         makeMenuItem("file-save-as"),
-        makeMenuItem("audacity://cloud/update-audio-preview"),
 
         makeSeparator(),
 
         makeMenuItem("export-audio"),
         // makeMenu(TranslatableString("appshell-menu-export-other", "&Export other"), makeExportItems(), "menu-export-other"),
         makeMenuItem("export-labels"),
-        makeMenuItem("file-share-audio"),
 
         makeSeparator(),
 
@@ -495,9 +492,7 @@ MenuItem* AppMenuModel::makeExtraMenu()
 MenuItem* AppMenuModel::makeHelpMenu()
 {
     MenuItemList helpItems {
-        // makeMenuItem("tutorials"),
-        makeMenuItem("online-handbook"),
-        makeSeparator(),
+        // MPC: no web browser, so no online handbook
         // makeMenu(TranslatableString("appshell-menu-diagnostics", "Diagnostics"), makeDiagnosticsItems(), "menu-diagnostics", false),
         // makeSeparator(),
         // makeMenuItem("link-account"),

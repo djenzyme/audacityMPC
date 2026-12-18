@@ -1,5 +1,5 @@
 /*
- * mpc-exit-button <pid> [note] [hold_ms] [log file] [touch device]
+ * mpc-exit-button <pid> [note] [hold_ms] [log file] [touch device] [pid to ask]
  *
  * Watches the MPC's own buttons through the ALSA sequencer and closes <pid> when a button is held:
  * held for hold_ms (default 1000) -> SIGTERM, so the app (Audacity) quits (unsaved work is offered again at the next start);
@@ -9,6 +9,9 @@
  * Only ports of sequencer clients whose name contains "MPC" are watched, so notes from other MIDI
  * gear never trigger it. The first 60 notes seen are written to the log file (if given), so a
  * different button can be picked.
+ *
+ * With [pid to ask] (mpc-touch), that program gets the SIGTERM and presses Ctrl+Q, so Audacity asks to
+ * save first.
  *
  * Second way out that needs no MIDI: hold three or more fingers on the touch screen (default
  * /dev/input/event2, read alongside the app) for 2 s -> SIGTERM; still held 5 s later -> SIGKILL.
@@ -75,6 +78,7 @@ int main(int argc, char **argv) {
 	int holdMs = argc > 3 ? atoi(argv[3]) : 1000;
 	FILE *log = argc > 4 ? fopen(argv[4], "a") : NULL;
 	const char *touchDev = argc > 5 ? argv[5] : "/dev/input/event2";
+	pid_t quitPid = argc > 6 ? (pid_t)atoi(argv[6]) : 0;   /* gets the polite SIGTERM instead of <pid>, while it runs */
 	if (log) setvbuf(log, NULL, _IOLBF, 0);
 
 	snd_seq_t *seq;
@@ -170,8 +174,8 @@ int main(int argc, char **argv) {
 		if (heldSince >= 0) {
 			long long held = nowMs() - heldSince;
 			if (!termSent && held >= holdMs) {
-				if (log) fprintf(log, "exit-button: held %lld ms, sending SIGTERM\n", held);
-				kill(pid, SIGTERM);
+				if (log) fprintf(log, "exit-button: held %lld ms, asking to quit\n", held);
+				if (quitPid <= 0 || kill(quitPid, SIGTERM) != 0) kill(pid, SIGTERM);
 				termSent = 1;
 			}
 			else if (termSent && held >= holdMs + 5000) {

@@ -10,6 +10,7 @@
 
 #include "appfactory.h"
 #include "commandlineparser.h"
+#include "mpctextfocus.h"
 #include "log.h"
 
 #include "framework/multiwindows/singleinstance.h"
@@ -203,6 +204,7 @@ int main(int argc, char** argv)
 
         QApplication* guiApp = new QApplication(argcFinal, argvFinal);
         guiApp->setQuitOnLastWindowClosed(false);
+        new au::app::MpcTextFocus(guiApp);
         qApplication = guiApp;
     }
 
