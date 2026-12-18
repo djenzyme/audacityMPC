@@ -4,6 +4,8 @@
 # buildscripts/ci/linux/setup.sh. Output: bin/ and share/, to go over the official release's.
 set -euo pipefail
 OUT="$(realpath -m "$1")"; SRC="$(cd "$(dirname "$0")/../.." && pwd)"
+# changes to the Muse framework, which is a separate repository
+git -C "$SRC/muse" apply "$SRC/mpc/patches/muse.patch"
 source "$HOME/build_tools/environment.sh"
 cmake -S "$SRC" -B "$SRC/build.mpc" -GNinja -DCMAKE_BUILD_TYPE=Release \
 	-DAU4_BUILD_MODE=release -DAU4_BUILD_CONFIGURATION=app-portable \

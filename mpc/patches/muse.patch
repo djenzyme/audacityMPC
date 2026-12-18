@@ -1,0 +1,22 @@
+diff --git a/framework/interactive/internal/interactive.cpp b/framework/interactive/internal/interactive.cpp
+index 7bcb692..a506427 100644
+--- a/framework/interactive/internal/interactive.cpp
++++ b/framework/interactive/internal/interactive.cpp
+@@ -22,6 +22,7 @@
+ 
+ #include "interactive.h"
+ 
++#include <QCoreApplication>
+ #include <QColorDialog>
+ #include <QDialog>
+ #include <QFileDialog>
+@@ -456,6 +457,9 @@ io::path_t Interactive::selectSavingFileSync(const std::string& title, const io:
+     UriQuery q
+         = makeSelectFileQuery(FileDialogMode::SaveFile, title, dir, filter, !confirmOverwrite ? QFileDialog::DontConfirmOverwrite : 0);
+ 
++    // MPC: Qt's own save dialog ignores the suggested file; src/app/mpctextfocus.cpp fills it in
++    QCoreApplication::instance()->setProperty("mpcSaveAs", dir.toQString());
++
+     RetVal<Val> rv = openSync(q);
+     if (!rv.ret) {
+         return io::path_t();

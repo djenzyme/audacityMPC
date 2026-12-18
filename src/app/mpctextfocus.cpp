@@ -8,6 +8,7 @@
 #include <QFileDialog>
 #include <QGuiApplication>
 #include <QInputMethodQueryEvent>
+#include <QLineEdit>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QWidget>
@@ -80,6 +81,14 @@ void MpcTextFocus::check()
         ratio = widget->devicePixelRatioF();
         auto dialog = qobject_cast<QFileDialog*>(widget->window());
         saving = dialog && dialog->acceptMode() == QFileDialog::AcceptSave;
+        // fill in the suggested folder and name, selected so that typing replaces the name
+        const QString suggested = qApp->property("mpcSaveAs").toString();
+        auto name = qobject_cast<QLineEdit*>(widget);
+        if (saving && name && name->text().isEmpty() && !suggested.isEmpty()) {
+            qApp->setProperty("mpcSaveAs", QString());
+            dialog->selectFile(suggested);
+            name->selectAll();
+        }
     } else if (auto item = qobject_cast<QQuickItem*>(object)) {
         field = QRectF(item->mapToGlobal(QPointF(0, 0)), item->size()).toRect();
         ratio = item->window() ? item->window()->devicePixelRatio() : 1.0;

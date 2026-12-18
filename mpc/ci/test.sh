@@ -100,6 +100,7 @@ H
 	for f in "$CARD"/touch-*.png; do convert "$f" -rotate 90 "$RES/$(basename "$f")"; done
 	check "touch run: drawn the one safe way"    '[ "$(ls "$RES"/touch-*.png | wc -l)" -gt 3 ] && ! grep -q "no display" "$RES/touch-session.txt"'
 	check "touch run: every tap changed the picture" 'ok=1; p=; for f in $(ls "$RES"/touch-*.png | sort -V); do [ -n "$p" ] && cmp -s "$p" "$f" && ok=0; p=$f; done; [ $ok = 1 ]'
+	(cd "$CARD" && find . -name "*.aup4*") > "$RES/touch-projects.txt"
 	check "touch run: project saved under the typed name" 'ls "$CARD"/Audacity4/Projects/mpc.aup4'
 	check "touch run: nothing left mounted"      '! grep -q /tmp/audacity-mpc /proc/mounts'
 else
