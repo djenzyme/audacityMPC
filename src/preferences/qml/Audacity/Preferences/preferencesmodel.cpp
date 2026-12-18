@@ -226,7 +226,7 @@ void PreferencesModel::load(const QString& currentPageId)
                  "Preferences/ShortcutsPreferencesPage.qml"),
 
         makeItem("plugin", QT_TRANSLATE_NOOP("preferences",
-                                             "Plugins"), IconCode::Code::PLUGIN, "Preferences/PluginPreferencesPage.qml"),
+                                             "Effects"), IconCode::Code::PLUGIN, "Preferences/PluginPreferencesPage.qml"),
 
         // makeItem("advanced", QT_TRANSLATE_NOOP("preferences", "Advanced options"), IconCode::Code::SETTINGS_COG, ""),
     };

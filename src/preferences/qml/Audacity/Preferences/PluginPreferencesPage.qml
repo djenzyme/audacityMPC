@@ -47,7 +47,7 @@ PreferencesPage {
         PluginLocationsSection {
             id: lv2Section
 
-            visible: preferencesModel.lv2Supported
+            visible: false // MPC: no external plugins
 
             title: qsTrc("preferences", "Custom LV2 plugins location")
             dialogTitle: qsTrc("preferences", "Choose custom LV2 plugins location")
@@ -82,7 +82,7 @@ PreferencesPage {
         PluginLocationsSection {
             id: vst3Section
 
-            visible: preferencesModel.vst3Supported
+            visible: false // MPC: no external plugins
 
             title: qsTrc("preferences", "Custom VST3 plugins location")
             dialogTitle: qsTrc("preferences", "Choose custom VST3 plugins location")

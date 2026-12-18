@@ -43,8 +43,13 @@ muse::uicomponents::MenuItemList EffectsMenuProvider::destructiveEffectMenu(IEff
         return {};
     }
 
+    // MPC: no external plugins, so no installer for them
+    auto mpcFilter = [filter](const EffectMeta& meta) {
+        return filter(meta) || meta.path.toStdString().find("nyquist-plug-in-installer") != std::string::npos;
+    };
+
     return au::effects::utils::destructiveEffectMenu(configuration()->effectMenuOrganization(),
-                                                     effectsProvider()->effectMetaList(), std::move(filter), effectMenu);
+                                                     effectsProvider()->effectMetaList(), std::move(mpcFilter), effectMenu);
 }
 
 muse::uicomponents::MenuItemList EffectsMenuProvider::realtimeEffectMenu(IEffectMenuItemFactory& effectMenu)

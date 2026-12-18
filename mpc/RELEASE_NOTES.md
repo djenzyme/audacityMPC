@@ -4,6 +4,8 @@ Changes since v0.3 (v0.4 had these too, except switching between open menus with
 - Menus and submenus open with one tap and stay open, also when switching from one menu to another. No more black edge around menus.
 - File windows stay on the drive: "Computer" is gone, with a shortcut to the projects folder in its place.
 - Tapping files and folders no longer opens the on-screen keyboard.
+- External plugins removed: plugin manager, Nyquist plugin installer, plugin folders and FFmpeg library settings.
+  Audacity's own effects are all still there. Preferences > Plugins is now Preferences > Effects.
 - Pinch zoom is faster.
 - The logs include the sound device's inputs and levels (`sound.txt`), to look into quiet recordings.
 

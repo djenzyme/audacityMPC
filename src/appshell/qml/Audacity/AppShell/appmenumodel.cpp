@@ -887,7 +887,6 @@ muse::uicomponents::MenuItem* AppMenuModel::makeMenuEffect(const muse::String& t
 MenuItemList AppMenuModel::makeEffectsItems()
 {
     MenuItemList items {
-        makeMenuItem("plugin-manager"),
         makeMenuItem("add-realtime-effects"),
         makeSeparator(),
         makeMenuItem("repeat-last-effect"),
@@ -905,8 +904,7 @@ MenuItemList AppMenuModel::makeEffectsItems()
 MenuItemList AppMenuModel::makeGeneratorItems()
 {
     MenuItemList items {
-        makeMenuItem("plugin-manager"),
-        makeSeparator(),
+        // MPC: no external plugins, so no plugin manager
     };
 
     const muse::uicomponents::MenuItemList effectMenus = effectsMenuProvider()->destructiveEffectMenu(*this,
@@ -920,8 +918,7 @@ MenuItemList AppMenuModel::makeGeneratorItems()
 MenuItemList AppMenuModel::makeToolItems()
 {
     MenuItemList items {
-        makeMenuItem("plugin-manager"),
-        makeSeparator(),
+        // MPC: no external plugins, so no plugin manager
         // makeMenuItem("manage-macros"),
         // makeMenu(TranslatableString("appshell-menu-macros", "&Macros"), makeMacrosItems(), "menu-macros", false),
         // makeSeparator(),
@@ -953,8 +950,7 @@ MenuItemList AppMenuModel::makeToolItems()
 MenuItemList AppMenuModel::makeAnalyzeItems()
 {
     MenuItemList items {
-        makeMenuItem("plugin-manager"),
-        makeSeparator(),
+        // MPC: no external plugins, so no plugin manager
         // makeMenuItem("contrast-analyzer"),
         // makeMenuItem("plot-spectrum"),
         // makeSeparator(),

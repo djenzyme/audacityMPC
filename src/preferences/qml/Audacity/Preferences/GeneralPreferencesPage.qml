@@ -204,10 +204,10 @@ PreferencesPage {
             availableSpace: preferencesModel.availableSpace
         }
 
-        SeparatorLine {}
-
         FFmpegLibrarySection {
             id: ffmpegLibrarySection
+
+            visible: false // MPC: external library
 
             navigation.section: root.navigationSection
             navigation.order: root.navigationOrderStart + 7
