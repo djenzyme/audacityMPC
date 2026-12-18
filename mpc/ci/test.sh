@@ -83,6 +83,7 @@ export WAYLAND_DISPLAY=wayland-mpc
 shot() { mkdir -p /tmp/shot; cd /tmp/shot; rm -f *.png; weston-screenshooter; cp *.png "/Drive/$1.png"; }
 sleep 25; shot touch-0-start; n=1
 while read -r name x y; do
+	case $name in @*) /opt/mpc/mpc-exit-button --send "${name#@}"; sleep 1; continue;; esac
 	echo "$x $y" > /dev/shm/tap.tmp; mv /dev/shm/tap.tmp /dev/shm/tap
 	while [ -e /dev/shm/tap ]; do sleep 0.1; done
 	sleep 3; shot "touch-$n-$name"; n=$((n + 1))
@@ -105,6 +106,7 @@ H
 	# the part of the screen a menu covers: must differ between "menu open" and "menus closed"
 	area() { convert "$RES"/touch-*-"$1".png -crop 150x80+190+100 +repage rgb:- | sha256sum; }
 	check "touch run: menu stays open when switched to with one tap" '[ "$(area select-menu)" != "$(area close-menu)" ]'
+	check "touch run: MPC buttons reach Audacity" '(for a in playback/toggle-play-pause playback/stop record/start; do grep -q "try call action: action://$a" "$RES/touch-audacity.txt" || exit 1; done)'
 	check "touch run: nothing left mounted"      '! grep -q /tmp/audacity-mpc /proc/mounts'
 else
 	echo "SKIP touch run: no virtual screen or touch on this machine ($(uname -r), vkms: ${vk:-no})" | tee -a "$RES/result.txt"

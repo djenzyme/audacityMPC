@@ -190,6 +190,8 @@ qt_add_executable(${EXECUTABLE_NAME}
     ${APP_RCC_SOURCES}
     ${AUDACITY_APPEND_SRC}
     main.cpp
+    mpccontrols.cpp
+    mpccontrols.h
     mpctextfocus.cpp
     mpctextfocus.h
     appfactory.cpp

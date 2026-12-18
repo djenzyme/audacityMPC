@@ -10,6 +10,7 @@
 
 #include "appfactory.h"
 #include "commandlineparser.h"
+#include "mpccontrols.h"
 #include "mpctextfocus.h"
 #include "log.h"
 
@@ -219,6 +220,10 @@ int main(int argc, char** argv)
     app->setup();
 
     app->setupNewContext();
+
+    if (!app->noGui()) {
+        new au::app::MpcControls(qApplication, app);
+    }
 
     int code = qApplication->exec();
 

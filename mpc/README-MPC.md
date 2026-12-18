@@ -20,6 +20,12 @@ Pinch                    zoom in and out
 Tap with two fingers     on-screen keyboard on / off
 The keyboard also opens by itself when you tap a text field or save. Shift, Ctrl and Alt last for one key.
 
+MPC BUTTONS
+PLAY         play, pause, continue (also while recording)
+PLAY START   play from the beginning
+STOP         stop playing or recording; hold 1 second to quit
+REC          start and stop recording
+
 FILES
 Audacity reads and writes the drive it is installed on. Inside Audacity that drive is called /Drive,
 and file dialogs start there. Projects go to Audacity4/Projects/ unless you choose another folder.
@@ -30,7 +36,8 @@ File > Exit. Or hold STOP for 1 second, or hold three fingers on the screen for 
 to save if needed. Keep holding 5 seconds longer to force it (unsaved changes are lost).
 
 SETTINGS
-At the top of run.sh: SCALE (size on screen), ROTATION, RENDERER, LONG_PRESS_MS, LOGS.
+At the top of run.sh: SCALE (size on screen), ROTATION, RENDERER, LONG_PRESS_MS, INPUT_GAIN_DB
+(louder recordings), LOGS.
 If something goes wrong, the folder Launchers/Audacity/logs/ shows what happened.
 
 LICENCE AND SOURCE

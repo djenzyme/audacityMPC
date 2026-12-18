@@ -23,9 +23,10 @@ rm -f "$W/squashfs-root/bin/crashpad_handler"
 cat > "$W/Dockerfile" <<'EOF'
 FROM public.ecr.aws/docker/library/ubuntu:24.04 AS helper
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev libasound2-dev libx11-dev libxtst-dev libcairo2-dev
-COPY mpc-exit-button.c mpc-touch.c /
+COPY mpc-exit-button.c mpc-touch.c mpc-inputs.c /
 RUN gcc -O2 -Wall -o /mpc-exit-button /mpc-exit-button.c -lasound \
- && gcc -O2 -Wall -o /mpc-touch /mpc-touch.c -lX11 -lXtst -lcairo -lm
+ && gcc -O2 -Wall -o /mpc-touch /mpc-touch.c -lX11 -lXtst -lcairo -lm \
+ && gcc -O2 -Wall -o /mpc-inputs /mpc-inputs.c -lasound -lm
 
 FROM public.ecr.aws/docker/library/ubuntu:24.04
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -37,9 +38,8 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
  && rm -rf /var/lib/apt /var/cache /usr/share/man /usr/share/locale /usr/share/i18n /usr/share/info \
  && find /usr/share/doc -type f ! -name copyright -delete
 COPY squashfs-root /opt/audacity
-COPY --from=helper /mpc-exit-button /mpc-touch /opt/mpc/
+COPY --from=helper /mpc-exit-button /mpc-touch /mpc-inputs /opt/mpc/
 COPY session VERSION openbox.xml /opt/mpc/
-COPY asound.conf /etc/asound.conf
 # no internet here: fail at once instead of waiting for a name server (update check at start)
 RUN sed -i 's/^hosts:.*/hosts: files/' /etc/nsswitch.conf
 # session relies on this setting; stop if a weston update drops it
@@ -48,14 +48,14 @@ RUN grep -rlq WESTON_FORCE_RENDERER /usr/lib/aarch64-linux-gnu/libweston-*
 RUN rm -rf /opt/audacity/plugins/platformthemes && chmod -R a+rX /opt/audacity && chmod 755 /opt/mpc/* \
  && mkdir -p /Drive
 EOF
-cp "$MPC/mpc-exit-button.c" "$MPC/mpc-touch.c" "$MPC/rootfs/session" "$MPC/rootfs/asound.conf" "$MPC/rootfs/openbox.xml" "$MPC/VERSION" "$W/"
+cp "$MPC/mpc-exit-button.c" "$MPC/mpc-touch.c" "$MPC/mpc-inputs.c" "$MPC/rootfs/session" "$MPC/rootfs/openbox.xml" "$MPC/VERSION" "$W/"
 docker build -t audacity-mpc "$W"
 
 echo "== libraries missing inside the bundled system"
 docker run --rm audacity-mpc bash -c '
 	export LD_LIBRARY_PATH=/opt/audacity/lib:/opt/audacity/fallback/libjack.so.0:/opt/audacity/fallback/libnss3.so; bad=0
 	for f in /opt/audacity/bin/audacity4portable /opt/audacity/plugins/platforms/libqxcb.so \
-	         /opt/audacity/plugins/xcbglintegrations/*.so /opt/mpc/mpc-exit-button /opt/mpc/mpc-touch; do
+	         /opt/audacity/plugins/xcbglintegrations/*.so /opt/mpc/mpc-exit-button /opt/mpc/mpc-touch /opt/mpc/mpc-inputs; do
 		m=$(ldd $f 2>&1 | grep "not found") && { echo "$f: $m"; bad=1; }
 	done; exit $bad'
 

@@ -100,6 +100,25 @@ openbox --sm-disable --config-file /opt/mpc/openbox.xml >> "$WL" 2>&1 &
 OPID=$!
 export QT_SCALE_FACTOR="$MPC_SCALE"
 aplay -l 2>/dev/null | grep '^card'
+
+# Sound. The MPC Live III has one device, 44.1 kHz only, with 30 channels out and 26 in. Left to itself ALSA
+# makes a mono recording by averaging all 26, which is 22 to 28 dB too quiet, so recording is limited to the
+# two analogue inputs. INPUT_GAIN_DB is applied here.
+read -r in1 in2 inputs < <(/opt/mpc/mpc-inputs)
+gain=$(awk -v d="${MPC_INPUT_GAIN_DB:-0}" 'BEGIN { printf "%.4f", 10 ^ (d / 20) }')
+echo "recording from channels $in1 and $in2 of $inputs, gain $gain"
+capture='pcm "hw:0,0" rate 44100'
+[ "${inputs:-0}" -gt 2 ] && capture="pcm {
+	type route
+	slave { pcm \"hw:0,0\" format S32_LE channels $inputs }
+	ttable { 0.$in1 $gain 1.$in2 $gain }
+} rate 44100"
+cat > /etc/asound.conf <<-EOF
+	pcm.mpc_out { type plug slave { pcm "hw:0,0" rate 44100 } }
+	pcm.mpc_in { type plug slave { $capture } }
+	pcm.!default { type asym playback.pcm "mpc_out" capture.pcm "mpc_in" }
+	ctl.!default { type hw card 0 }
+EOF
 if [ "$MPC_LOGS" = 1 ]; then   # what the sound device offers, and what recording uses
 	{ cat /proc/asound/card0/stream0; amixer -c 0 contents; } > "$MPC_APP_DIR/logs/sound.txt" 2>&1
 	( last=; while sleep 3; do

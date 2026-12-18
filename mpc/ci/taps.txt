@@ -20,3 +20,7 @@ open 60 102
 pick-file 440 228
 cancel 921 636
 preferences 1244 119
+@play
+@stop
+@record
+@stop

@@ -13,6 +13,9 @@
  * With [pid to ask] (mpc-touch), that program gets the SIGTERM and presses Ctrl+Q, so Audacity asks to
  * save first.
  *
+ * PLAY, PLAY START, STOP and REC are passed on to Audacity the moment they are pressed, so a short press
+ * of STOP stops playback or recording and holding it goes on to quit.
+ *
  * Second way out that needs no MIDI: hold three or more fingers on the touch screen (default
  * /dev/input/event2, read alongside the app) for 2 s -> SIGTERM; still held 5 s later -> SIGKILL.
  *
@@ -29,6 +32,26 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <sys/socket.h>
+#include <sys/un.h>
+
+/* Transport buttons go to Audacity (src/app/mpccontrols.cpp) as words. */
+static void sendCommand(const char *word) {
+	static int s = -1;
+	struct sockaddr_un a = { .sun_family = AF_UNIX, .sun_path = "/tmp/mpc-cmd" };
+	if (s < 0) s = socket(AF_UNIX, SOCK_DGRAM | SOCK_NONBLOCK, 0);
+	sendto(s, word, strlen(word), MSG_NOSIGNAL, (struct sockaddr *)&a, sizeof a);
+}
+
+static const char *commandFor(int note) {
+	switch (note) {
+	case 0x49: return "record";
+	case 0x51: return "stop";
+	case 0x52: return "play";
+	case 0x53: return "play-start";
+	}
+	return NULL;
+}
 
 static long long nowMs(void) {
 	struct timespec ts;
@@ -69,6 +92,10 @@ static int connectMpcPorts(snd_seq_t *seq, int myPort, FILE *log) {
 }
 
 int main(int argc, char **argv) {
+	if (argc == 3 && strcmp(argv[1], "--send") == 0) {   /* for tests */
+		sendCommand(argv[2]);
+		return 0;
+	}
 	if (argc < 2) {
 		fprintf(stderr, "usage: %s <pid> [note] [hold_ms] [log file]\n", argv[0]);
 		return 2;
@@ -161,7 +188,10 @@ int main(int argc, char **argv) {
 						on ? "on" : "off", ev->source.client, ev->source.port);
 					logged++;
 				}
-				if (ev->data.note.note == note) {
+				/* buttons are on channel 1; pads (channel 10) use some of the same numbers */
+				if (on && ev->data.note.channel == 0 && commandFor(ev->data.note.note))
+					sendCommand(commandFor(ev->data.note.note));
+				if (ev->data.note.note == note && ev->data.note.channel == 0) {
 					if (on && heldSince < 0)
 						heldSince = nowMs();
 					else if (!on) {
