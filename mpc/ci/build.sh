@@ -25,7 +25,7 @@ RUN gcc -O2 -Wall -o /mpc-exit-button /mpc-exit-button.c -lasound
 
 FROM public.ecr.aws/docker/library/ubuntu:24.04
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      weston libseat1 libgl1 libglx0 libopengl0 libegl1 libgles2 libegl-mesa0 libglx-mesa0 libgl1-mesa-dri libgbm1 \
+      weston xwayland openbox libseat1 libgl1 libglx0 libopengl0 libegl1 libgles2 libegl-mesa0 libglx-mesa0 libgl1-mesa-dri libgbm1 \
       libx11-6 libx11-xcb1 libxcb1 libsm6 libice6 libasound2t64 libasound2-data alsa-utils \
       libglib2.0-0t64 libdbus-1-3 libfontconfig1 fontconfig-config fonts-dejavu-core libnss3 libgpg-error0 \
       libwayland-client0 libwayland-egl1 libwayland-cursor0 xkb-data libinput-bin procps libssl3t64 ca-certificates \
@@ -34,7 +34,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
  && find /usr/share/doc -type f ! -name copyright -delete
 COPY squashfs-root /opt/audacity
 COPY --from=helper /mpc-exit-button /opt/mpc/mpc-exit-button
-COPY session VERSION /opt/mpc/
+COPY session VERSION openbox.xml /opt/mpc/
 COPY asound.conf /etc/asound.conf
 # no internet here: fail at once instead of waiting for a name server (update check at start)
 RUN sed -i 's/^hosts:.*/hosts: files/' /etc/nsswitch.conf
@@ -44,14 +44,14 @@ RUN grep -rlq WESTON_FORCE_RENDERER /usr/lib/aarch64-linux-gnu/libweston-*
 RUN rm -rf /opt/audacity/plugins/platformthemes && chmod -R a+rX /opt/audacity && chmod 755 /opt/mpc/* \
  && mkdir -p /Drive
 EOF
-cp "$MPC/mpc-exit-button.c" "$MPC/rootfs/session" "$MPC/rootfs/asound.conf" "$MPC/VERSION" "$W/"
+cp "$MPC/mpc-exit-button.c" "$MPC/rootfs/session" "$MPC/rootfs/asound.conf" "$MPC/rootfs/openbox.xml" "$MPC/VERSION" "$W/"
 docker build -t audacity-mpc "$W"
 
 echo "== libraries missing inside the bundled system"
 docker run --rm audacity-mpc bash -c '
 	export LD_LIBRARY_PATH=/opt/audacity/lib:/opt/audacity/fallback/libjack.so.0:/opt/audacity/fallback/libnss3.so; bad=0
-	for f in /opt/audacity/bin/audacity4portable /opt/audacity/plugins/platforms/libqwayland.so \
-	         /opt/audacity/plugins/wayland-*/*.so /opt/mpc/mpc-exit-button; do
+	for f in /opt/audacity/bin/audacity4portable /opt/audacity/plugins/platforms/libqxcb.so \
+	         /opt/audacity/plugins/xcbglintegrations/*.so /opt/mpc/mpc-exit-button; do
 		m=$(ldd $f 2>&1 | grep "not found") && { echo "$f: $m"; bad=1; }
 	done; exit $bad'
 
