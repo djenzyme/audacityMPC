@@ -188,6 +188,7 @@ Item {
         property var openedMenu: null
         property bool needRestoreNavigationAfterClose: false
         property string lastOpenedMenuId: ""
+        property double openedByHoverAt: 0
 
         function openMenu(menuId, byHover) {
             var children = contentRow.children
@@ -197,8 +198,14 @@ Item {
                     needRestoreNavigationAfterClose = true
                     lastOpenedMenuId = menuId
 
-                    if (!byHover) {
+                    if (byHover) {
+                        openedByHoverAt = Date.now()
+                    } else {
                         if (menuLoader.isMenuOpened && menuLoader.parent === item) {
+                            // MPC: a tap hovers first, which opens the menu; its click must not close it again
+                            if (Date.now() - openedByHoverAt < 700) {
+                                return
+                            }
                             menuLoader.close()
                             return
                         }

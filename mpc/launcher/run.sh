@@ -29,7 +29,7 @@ LOCK=/tmp/audacity-mpc.lock
 
 if [ "$LOGS" = 1 ]; then
 	mkdir -p "$D/logs"
-	for f in launch session weston audacity; do
+	for f in launch session weston audacity sound; do
 		[ -f "$D/logs/$f.txt" ] && mv -f "$D/logs/$f.txt" "$D/logs/$f-previous.txt"
 	done
 	LOG="$D/logs/launch.txt"

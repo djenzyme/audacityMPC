@@ -20,3 +20,35 @@ index 7bcb692..a506427 100644
      RetVal<Val> rv = openSync(q);
      if (!rv.ret) {
          return io::path_t();
+diff --git a/framework/uicomponents/qml/Muse/UiComponents/internal/StyledMenu.qml b/framework/uicomponents/qml/Muse/UiComponents/internal/StyledMenu.qml
+index 643897d..4552041 100644
+--- a/framework/uicomponents/qml/Muse/UiComponents/internal/StyledMenu.qml
++++ b/framework/uicomponents/qml/Muse/UiComponents/internal/StyledMenu.qml
+@@ -525,11 +525,9 @@ MenuView {
+                                 return
+                             }
+ 
+-                            if (!byHover) {
+-                                if (subMenuShowed) {
+-                                    root.subMenuLoader.close()
+-                                    return
+-                                }
++                            // MPC: a tap hovers first, which opens the submenu; the click must not close it again
++                            if (!byHover && subMenuShowed) {
++                                return
+                             }
+ 
+                             item.navigation.requestActive()
+diff --git a/framework/uicomponents/qml/Muse/UiComponents/menuview.cpp b/framework/uicomponents/qml/Muse/UiComponents/menuview.cpp
+index 0fe4ead..b9eb317 100644
+--- a/framework/uicomponents/qml/Muse/UiComponents/menuview.cpp
++++ b/framework/uicomponents/qml/Muse/UiComponents/menuview.cpp
+@@ -37,7 +37,7 @@ MenuView::MenuView(QQuickItem* parent)
+     setObjectName("MenuView");
+ 
+     setShowArrow(false);
+-    setPadding(8);
++    setPadding(0); // MPC: no room for a shadow, it would be black without a compositor
+ }
+ 
+ bool MenuView::isSearchable() const

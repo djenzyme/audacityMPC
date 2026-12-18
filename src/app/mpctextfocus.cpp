@@ -3,7 +3,9 @@
  */
 #include "mpctextfocus.h"
 
+#include <QAbstractItemView>
 #include <QCursor>
+#include <QDir>
 #include <QEvent>
 #include <QFileDialog>
 #include <QGuiApplication>
@@ -11,6 +13,7 @@
 #include <QLineEdit>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QUrl>
 #include <QWidget>
 #include <QWindow>
 
@@ -41,6 +44,11 @@ bool MpcTextFocus::eventFilter(QObject* watched, QEvent* event)
         m_tapped = true;
         m_timer.start();
     }
+    if (event->type() == QEvent::Show) {
+        if (auto dialog = qobject_cast<QFileDialog*>(watched)) {
+            prepare(dialog);
+        }
+    }
     // Keys pressed in a file dialog belong to it. Otherwise the main window's shortcuts take some of them
     // (Enter would press the button selected there instead of saving).
     if (event->type() == QEvent::ShortcutOverride) {
@@ -53,6 +61,29 @@ bool MpcTextFocus::eventFilter(QObject* watched, QEvent* event)
     return QObject::eventFilter(watched, event);
 }
 
+//! Keeps a file dialog on the drive: everything above it is the system in RAM, gone after quitting.
+void MpcTextFocus::prepare(QFileDialog* dialog)
+{
+    const QString drive = QDir::homePath();
+    QList<QUrl> places { QUrl::fromLocalFile(drive) };
+    const QString projects = drive + "/Audacity4/Projects";
+    if (QDir(projects).exists()) {
+        places << QUrl::fromLocalFile(projects);
+    }
+    dialog->setSidebarUrls(places);
+
+    connect(dialog, &QFileDialog::directoryEntered, dialog, [dialog, drive](const QString& directory) {
+        if (directory != drive && !directory.startsWith(drive + "/")) {
+            dialog->setDirectory(drive);
+        }
+    });
+
+    // no renaming by tapping a selected file again
+    for (QAbstractItemView* view : dialog->findChildren<QAbstractItemView*>()) {
+        view->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    }
+}
+
 void MpcTextFocus::check()
 {
     const bool tapped = m_tapped;
@@ -62,8 +93,10 @@ void MpcTextFocus::check()
     const bool changed = object != m_last;
     m_last = object;
 
+    // File lists also claim to take text (for renaming), so only real text widgets count
     bool isText = false;
-    if (object) {
+    if (object && (!object->isWidgetType() || object->inherits("QLineEdit") || object->inherits("QAbstractSpinBox")
+                   || object->inherits("QTextEdit") || object->inherits("QPlainTextEdit"))) {
         QInputMethodQueryEvent query(Qt::ImEnabled);
         QCoreApplication::sendEvent(object, &query);
         isText = query.value(Qt::ImEnabled).toBool();

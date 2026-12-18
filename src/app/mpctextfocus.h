@@ -7,11 +7,13 @@
 #include <QPointer>
 #include <QTimer>
 
+class QFileDialog;
 class QGuiApplication;
 
 namespace au::app {
 //! NOTE MPC only: tells the on-screen keyboard (mpc/mpc-touch.c) when a text field is being edited.
 //! Shows it when a text field is tapped, or when a save dialog opens; hides it when the focus leaves.
+//! Also keeps file dialogs on the drive Audacity is installed on.
 class MpcTextFocus : public QObject
 {
 public:
@@ -22,6 +24,7 @@ protected:
 
 private:
     void check();
+    void prepare(QFileDialog* dialog);
     void send(const QByteArray& message);
 
     QTimer m_timer;

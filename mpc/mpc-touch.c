@@ -254,7 +254,7 @@ static void step(int began) {
 		double cx = (fin[a].x + fin[b].x) / 2, cy = (fin[a].y + fin[b].y) / 2;
 		double d = hypot(fin[a].x - fin[b].x, fin[a].y - fin[b].y);
 		if (!twoMode) {
-			if (fabs(d - d0) > 40 && fabs(d - d0) > hypot(cx - cx0, cy - cy0)) { twoMode = 2; d0 = d; }
+			if (fabs(d - d0) > 28 && fabs(d - d0) > hypot(cx - cx0, cy - cy0)) { twoMode = 2; d0 = d; }
 			else if (hypot(cx - cx0, cy - cy0) > 16) { twoMode = 1; cx0 = cx; cy0 = cy; }
 		}
 		if (twoMode == 1) {
@@ -265,8 +265,9 @@ static void step(int began) {
 			for (; accX < -30; accX += 30) wheel(7, 0);
 		}
 		if (twoMode == 2 && d > 1) {
-			while (d / d0 > 1.15) { wheel(4, 1); d0 *= 1.15; }
-			while (d / d0 < 1 / 1.15) { wheel(5, 1); d0 /= 1.15; }
+			/* Audacity zooms 1.12 x per wheel step; a step for every 1.07 x makes it run ahead of the fingers */
+			while (d / d0 > 1.07) { wheel(4, 1); d0 *= 1.07; }
+			while (d / d0 < 1 / 1.07) { wheel(5, 1); d0 /= 1.07; }
 		}
 	}
 }

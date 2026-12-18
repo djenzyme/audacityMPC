@@ -3,8 +3,16 @@ next1 892 646
 next2 892 646
 accept 892 646
 file-menu 21 18
+select-menu 150 18
+effect-menu 490 18
+submenu 530 180
+close-menu 1100 700
+file-menu 21 18
 save 60 225
 key-m 745 229
 key-p 936 101
 key-c 407 229
 enter 1180 165
+file-menu 21 18
+open 60 102
+pick-file 440 228
