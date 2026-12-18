@@ -41,6 +41,7 @@ I
 mkdir -p /tmp/stub; printf '#!/bin/sh\necho "$@" >> /tmp/stub/calls\n' > /tmp/stub/systemctl; chmod +x /tmp/stub/systemctl
 cat > "$CARD/hook.sh" <<'H'
 #!/bin/bash
+export WAYLAND_DISPLAY=wayland-mpc
 for t in 25 15; do
 	sleep $t
 	mkdir -p /tmp/shot; cd /tmp/shot; rm -f *.png; weston-screenshooter; cp *.png /Drive/shot-$t.png
@@ -78,6 +79,7 @@ if [ -n "$vk" ] && [ -e /dev/uinput ]; then
 	con=$(basename "$(ls -d "$vk"/card*-* | grep -v Writeback | head -1)")
 	cat > /dev/shm/hook.sh <<'H'
 #!/bin/bash
+export WAYLAND_DISPLAY=wayland-mpc
 shot() { mkdir -p /tmp/shot; cd /tmp/shot; rm -f *.png; weston-screenshooter; cp *.png "/Drive/$1.png"; }
 sleep 25; shot touch-0-start; n=1
 while read -r name x y; do
