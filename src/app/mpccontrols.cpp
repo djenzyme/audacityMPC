@@ -5,7 +5,6 @@
 
 #include <QGuiApplication>
 #include <QSocketNotifier>
-#include <QTimer>
 #include <QWindow>
 
 #include <sys/socket.h>
@@ -16,6 +15,7 @@
 #include "framework/actions/iactionsdispatcher.h"
 #include "framework/global/modularity/ioc.h"
 #include "framework/ui/imainwindow.h"
+#include "playback/iplaybackcontroller.h"
 #include "record/irecordcontroller.h"
 
 #include "log.h"
@@ -25,7 +25,6 @@ using namespace muse;
 using namespace muse::actions;
 
 static const char* SOCKET_PATH = "/tmp/mpc-cmd";
-static constexpr int STEP_MS = 150; // stopping takes effect a moment later
 
 static void dispatch(const modularity::ContextPtr& ctx, const char* query)
 {
@@ -83,7 +82,11 @@ void MpcControls::handle(const QByteArray& command)
     LOGI() << "MPC button: " << command.toStdString();
 
     if (command == "stop") {
-        dispatch(ctx, "action://playback/stop"); // also stops a recording
+        auto player = modularity::ioc(ctx)->resolve<playback::IPlaybackController>("app");
+        auto recorder = modularity::ioc(ctx)->resolve<record::IRecordController>("app");
+        const bool idle = player && player->isStopped() && !(recorder && recorder->isRecording());
+        // stops a recording, too; pressed again when nothing runs: back to the beginning
+        dispatch(ctx, idle ? "action://playback/rewind-start" : "action://playback/stop");
         return;
     }
 
@@ -92,17 +95,10 @@ void MpcControls::handle(const QByteArray& command)
         return;
     }
 
-    if (command == "play") {
+    // The MPC Live III's play button arrives as PLAY START, so both do the same
+    if (command == "play" || command == "play-start") {
         dispatch(ctx, "action://playback/toggle-play-pause"); // pauses and resumes a recording, too
     } else if (command == "record") {
         dispatch(ctx, "action://record/start"); // again: stops
-    } else if (command == "play-start") {
-        auto recorder = modularity::ioc(ctx)->resolve<record::IRecordController>("app");
-        if (recorder && recorder->isRecording()) {
-            return;
-        }
-        dispatch(ctx, "action://playback/stop");
-        QTimer::singleShot(STEP_MS, this, [ctx]() { dispatch(ctx, "action://playback/rewind-start"); });
-        QTimer::singleShot(2 * STEP_MS, this, [ctx]() { dispatch(ctx, "action://playback/toggle-play-pause"); });
     }
 }

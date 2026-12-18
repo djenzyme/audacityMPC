@@ -1,5 +1,5 @@
-Audacity 4 for the MPC Live III (unofficial, test version)
-==========================================================
+Audacity 4 for the MPC Live III (unofficial)
+============================================
 
 Audacity 4.0.2 for ARM64 Linux without its online parts, packed as a launcher for MPC 3.11 or later.
 It is not made or supported by the Audacity team, Muse Group, inMusic or Akai.
@@ -21,10 +21,9 @@ Tap with two fingers     on-screen keyboard on / off
 The keyboard also opens by itself when you tap a text field or save. Shift, Ctrl and Alt last for one key.
 
 MPC BUTTONS
-PLAY         play, pause, continue (also while recording)
-PLAY START   play from the beginning
-STOP         stop playing or recording; hold 1 second to quit
-REC          start and stop recording
+PLAY, PLAY START   play, pause, continue (also while recording)
+STOP               stop playing or recording; again: back to the beginning; hold 1 second to quit
+REC                start and stop recording
 
 FILES
 Audacity reads and writes the drive it is installed on. Inside Audacity that drive is called /Drive,
@@ -38,7 +37,7 @@ to save if needed. Keep holding 5 seconds longer to force it (unsaved changes ar
 SETTINGS
 At the top of run.sh: SCALE (size on screen), ROTATION, RENDERER, LONG_PRESS_MS, INPUT_GAIN_DB
 (louder recordings), LOGS.
-If something goes wrong, the folder Launchers/Audacity/logs/ shows what happened.
+If something goes wrong: set LOGS=1, try again, and look in Launchers/Audacity/logs/.
 
 LICENCE AND SOURCE
 Audacity: GPL version 3. Source of this version, launcher and build: https://github.com/djenzyme/audacityMPC

@@ -1,3 +1,22 @@
+# Audacity for the Akai MPC Live III
+
+This fork (branch `mpc`) runs Audacity 4 full screen on the **Akai MPC Live III**, started from the MPC's Launchers menu
+(MPC 3.11 or later, Enhancements on): open, record, edit, save and export on the SD card, with touch (tap, hold for right
+click, two-finger scroll, pinch zoom), an on-screen keyboard and the MPC's PLAY, STOP and REC buttons.
+
+- **Download:** [latest release](https://github.com/djenzyme/audacityMPC/releases/latest). Copy `Launchers/Audacity/` from the
+  zip to the top of the MPC's SD card.
+- **How to use it:** [mpc/README-MPC.md](mpc/README-MPC.md)
+- **How the port works and how to build it:** [mpc/README.md](mpc/README.md)
+- **Also for the MPC:** [Cardinal](https://github.com/djenzyme/CardinalMPC),
+  [miRack](https://github.com/djenzyme/MiRackMPC), [MilkyTracker](https://github.com/djenzyme/MilkyTrackerMPC),
+  [ScummVM](https://github.com/djenzyme/MPCScummVM).
+
+This is an unofficial port, not made or supported by the Audacity team, Muse Group, inMusic or Akai. Cloud storage, update
+checks, usage statistics and external plugins are left out. The original Audacity README follows.
+
+---
+
 # Audacity
 
 [![Coverage](https://s3.us-east-1.amazonaws.com/extensions.musescore.org/test/code_coverage/au_coverage_badge.svg)](https://github.com/audacity/audacity/actions/workflows/au4_check_unit_tests.yml)

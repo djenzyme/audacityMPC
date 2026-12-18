@@ -20,6 +20,7 @@ else
 	mkfs.ext4 -q $IMG && mount -o loop,noexec,nosuid,nodev $IMG "$CARD"; echo "card: ext4 (no exFAT on this runner)" | tee -a "$RES/result.txt"
 fi
 cp -r "$OUT/Launchers" "$CARD/"
+sed -i "s/^LOGS=0/LOGS=1/" "$CARD/Launchers/Audacity/run.sh"   # the checks below read the logs
 mkdir -p "$CARD/Samples"
 python3 - "$CARD/Samples/test tone.wav" <<'P'
 import math, struct, sys, wave
@@ -106,10 +107,16 @@ H
 	# the part of the screen a menu covers: must differ between "menu open" and "menus closed"
 	area() { convert "$RES"/touch-*-"$1".png -crop 150x80+190+100 +repage rgb:- | sha256sum; }
 	check "touch run: menu stays open when switched to with one tap" '[ "$(area select-menu)" != "$(area close-menu)" ]'
-	check "touch run: MPC buttons reach Audacity" '(for a in playback/toggle-play-pause playback/stop record/start; do grep -q "try call action: action://$a" "$RES/touch-audacity.txt" || exit 1; done)'
+	check "touch run: MPC buttons reach Audacity" '(for a in playback/toggle-play-pause playback/rewind-start record/start; do grep -q "try call action: action://$a" "$RES/touch-audacity.txt" || exit 1; done)'
 	check "touch run: nothing left mounted"      '! grep -q /tmp/audacity-mpc /proc/mounts'
 else
 	echo "SKIP touch run: no virtual screen or touch on this machine ($(uname -r), vkms: ${vk:-no})" | tee -a "$RES/result.txt"
 fi
+# ---- third run: as delivered, without logs ----
+rm -rf "$APPDIR/logs" "$APPDIR/user/data/Audacity/Audacity4/logs"; sed -i "s/^LOGS=1/LOGS=0/" "$APPDIR/run.sh"
+printf '#!/bin/bash\nsleep 15; kill -TERM $1\n' > /dev/shm/hook.sh
+PATH="/tmp/stub:$PATH" MPC_BACKEND=headless MPC_TEST_HOOK=/dev/shm/hook.sh timeout 120 busybox sh "$APPDIR/run.sh"
+check "no log files written with LOGS=0" '[ -z "$(find "$CARD" -path "*/logs/*.txt" -o -path "*/logs/*.log")" ]'
+check "third run: nothing left mounted" '! grep -q /tmp/audacity-mpc /proc/mounts'
 umount "$CARD"
 exit $fail

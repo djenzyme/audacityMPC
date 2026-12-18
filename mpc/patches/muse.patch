@@ -1,3 +1,18 @@
+diff --git a/framework/global/globalmodule.cpp b/framework/global/globalmodule.cpp
+index 730b1bd..a482054 100644
+--- a/framework/global/globalmodule.cpp
++++ b/framework/global/globalmodule.cpp
+@@ -142,6 +142,10 @@ void GlobalModule::onPreInit(const IApplication::RunMode& mode)
+     io::path_t logFilePath = "none";
+ #ifndef MUSE_CONFIGURATION_IS_WEB
+     io::path_t logPath = m_configuration->userAppDataPath() + "/logs";
++    // MPC: with logs off (LOGS=0 in run.sh) write them to RAM, to spare the SD card
++    if (qEnvironmentVariable("MPC_LOGS") == "0") {
++        logPath = "/tmp/audacity-logs";
++    }
+     fileSystem()->makePath(logPath);
+ 
+     logFilePath = logPath;
 diff --git a/framework/interactive/internal/interactive.cpp b/framework/interactive/internal/interactive.cpp
 index 7bcb692..9fe07d2 100644
 --- a/framework/interactive/internal/interactive.cpp
@@ -63,3 +78,19 @@ index 0fe4ead..b9eb317 100644
  }
  
  bool MenuView::isSearchable() const
+diff --git a/framework/uicomponents/qml/Muse/UiComponents/popupview.cpp b/framework/uicomponents/qml/Muse/UiComponents/popupview.cpp
+index 5ef377a..b4cbe81 100644
+--- a/framework/uicomponents/qml/Muse/UiComponents/popupview.cpp
++++ b/framework/uicomponents/qml/Muse/UiComponents/popupview.cpp
+@@ -61,8 +61,9 @@ PopupView::PopupView(QQuickItem* parent)
+ {
+     setObjectName("PopupView");
+ 
+-    setShowArrow(true);
+-    setPadding(12);
++    // MPC: no arrow and no shadow, the space for them would be black without a compositor
++    setShowArrow(false);
++    setPadding(0);
+ }
+ 
+ PopupView::~PopupView()

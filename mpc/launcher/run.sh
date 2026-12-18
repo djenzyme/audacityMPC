@@ -19,7 +19,7 @@ LONG_PRESS_MS=600   # hold a finger still this long for a right click (0 = off)
 INPUT_GAIN_DB=0     # makes recordings louder, e.g. 12 or 20; too much distorts loud sounds
 EXIT_NOTE=0x51      # STOP button
 EXIT_HOLD_MS=1000
-LOGS=1              # 1 = write logs (on for the v0.x test versions); 0 = no logs, spares the card
+LOGS=0              # 1 = write logs to logs/ (troubleshooting); 0 = no logs, to spare the SD card
 # -------------------------------------------------------------------------------------------------
 
 D="${AZ0X_SCRIPT_SRCDIR:-$(cd "$(dirname "$0")" && pwd)}"
