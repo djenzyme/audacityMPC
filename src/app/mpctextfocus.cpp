@@ -40,6 +40,15 @@ bool MpcTextFocus::eventFilter(QObject* watched, QEvent* event)
         m_tapped = true;
         m_timer.start();
     }
+    // Keys pressed in a file dialog belong to it. Otherwise the main window's shortcuts take some of them
+    // (Enter would press the button selected there instead of saving).
+    if (event->type() == QEvent::ShortcutOverride) {
+        auto widget = qobject_cast<QWidget*>(watched);
+        if (widget && qobject_cast<QFileDialog*>(widget->window())) {
+            event->accept();
+            return true;
+        }
+    }
     return QObject::eventFilter(watched, event);
 }
 
