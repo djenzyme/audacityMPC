@@ -26,8 +26,13 @@ cat > "$XDG_CONFIG_HOME/user-dirs.dirs" <<-EOF
 	XDG_DOWNLOAD_DIR="/Drive"
 EOF
 
+# Always draw through the graphics chip's normal path. Otherwise weston passes whole windows to the
+# display chip when it can and lets that rotate them, which on the MPC Live III turns them 180 degrees
+# the wrong way (v0.1: the picture flipped back and forth, and taps landed on the opposite side).
+export WESTON_FORCE_RENDERER=1
+
 backend="${MPC_BACKEND:-drm}"
-output=DSI-1; [ "$backend" = headless ] && output=headless
+output="${MPC_OUTPUT:-DSI-1}"; [ "$backend" = headless ] && output=headless
 cat > /tmp/weston.ini <<-EOF
 	[core]
 	shell=kiosk-shell.so
@@ -38,6 +43,7 @@ cat > /tmp/weston.ini <<-EOF
 	[output]
 	name=$output
 	transform=$MPC_ROTATION
+	${MPC_TEST_MODE:+mode=$MPC_TEST_MODE}
 EOF
 
 WPID=
@@ -50,7 +56,8 @@ start_weston() {   # <seat backend> <renderer>
 	else
 		# the card that drives the panel (the graphics chip has a card of its own, without outputs)
 		local c=/sys/class/drm/card0-DSI-1; [ -e $c ] || c=$(ls -d /sys/class/drm/card*-* 2>/dev/null | head -1)
-		c=${c##*/}; args+=(--drm-device="${c%%-*}")
+		c=${c##*/}; args+=(--drm-device="${MPC_DRM:-${c%%-*}}")
+		[ -n "$MPC_TEST_HOOK" ] && args+=(--debug)
 	fi
 	echo "==== seat=$1 renderer=$2" >> "$WL"
 	LIBSEAT_BACKEND=$1 SEATD_VTBOUND=0 weston "${args[@]}" >> "$WL" 2>&1 &

@@ -95,6 +95,7 @@ int main(int argc, char **argv) {
 	int touchFd = open(touchDev, O_RDONLY | O_NONBLOCK);
 	if (log) fprintf(log, "exit-button: touch %s %s\n", touchDev, touchFd >= 0 ? "open (hold 3 fingers 2 s to exit)" : "not available");
 	int slotActive[16] = {0}, curSlot = 0, nfds = npfd;
+	int px = -1, py = -1, newFinger = 0, taps = 0;   /* for the log: where fingers land (panel, portrait) */
 	if (touchFd >= 0) { pfd[npfd].fd = touchFd; pfd[npfd].events = POLLIN; nfds++; }
 	long long touchSince = -1;
 	int touchTerm = 0;
@@ -109,7 +110,17 @@ int main(int argc, char **argv) {
 				if (ie.type == EV_ABS && ie.code == ABS_MT_SLOT)
 					curSlot = ie.value >= 0 && ie.value < 16 ? ie.value : 0;
 				else if (ie.type == EV_ABS && ie.code == ABS_MT_TRACKING_ID)
+					{
 					slotActive[curSlot] = ie.value >= 0;
+					if (ie.value >= 0) newFinger = 1;
+					else if (log && taps < 60) fprintf(log, "touch: finger %d up\n", curSlot);
+				}
+				else if (ie.type == EV_ABS && ie.code == ABS_MT_POSITION_X) px = ie.value;
+				else if (ie.type == EV_ABS && ie.code == ABS_MT_POSITION_Y) py = ie.value;
+				else if (ie.type == EV_SYN && ie.code == SYN_REPORT && newFinger) {
+					newFinger = 0;
+					if (log && taps < 60) { taps++; fprintf(log, "touch: finger %d down at panel %d,%d\n", curSlot, px, py); }
+				}
 			}
 			int fingers = 0;
 			for (int i = 0; i < 16; i++) fingers += slotActive[i];

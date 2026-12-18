@@ -68,5 +68,38 @@ if ls "$RES"/shot-*.png > /dev/null 2>&1; then
 	# the panel is portrait; turn the pictures the way the MPC is held
 	for f in "$RES"/shot-*.png; do convert "$f" -rotate 90 "${f%.png}-as-seen.png"; done
 fi
+
+# ---- second run: first start of a new user, on a virtual screen, operated by simulated finger taps ----
+modprobe vkms 2>/dev/null; modprobe uinput 2>/dev/null
+vk=$(ls -d /sys/devices/*/vkms*/drm/card* /sys/devices/vkms*/drm/card* 2>/dev/null | head -1)
+if [ -n "$vk" ] && [ -e /dev/uinput ]; then
+	rm -rf "$APPDIR/user" "$APPDIR/logs" "$CARD"/shot-*.png; : > /tmp/stub/calls
+	rm -f /dev/shm/go /dev/shm/touch.log
+	con=$(basename "$(ls -d "$vk"/card*-* | grep -v Writeback | head -1)")
+	cat > /dev/shm/hook.sh <<'H'
+#!/bin/bash
+shot() { mkdir -p /tmp/shot; cd /tmp/shot; rm -f *.png; weston-screenshooter; cp *.png "/Drive/$1.png"; }
+sleep 25; shot touch-0-start; n=1
+while read -r name x y; do
+	echo "$x $y" > /dev/shm/tap.tmp; mv /dev/shm/tap.tmp /dev/shm/tap
+	while [ -e /dev/shm/tap ]; do sleep 0.1; done
+	sleep 3; shot "touch-$n-$name"; n=$((n + 1))
+done < /dev/shm/taps
+kill -TERM $1
+H
+	chmod 755 /dev/shm/hook.sh; cp "$HERE/taps.txt" /dev/shm/taps
+	python3 "$HERE/fake-touch.py" > "$RES/fake-touch.txt" 2>&1 & TP=$!
+	sleep 2
+	PATH="/tmp/stub:$PATH" MPC_DRM="$(basename "$vk")" MPC_OUTPUT="${con#*-}" MPC_TEST_MODE="73.0 800 840 860 900 1280 1300 1310 1350 -hsync -vsync" \
+		MPC_TEST_HOOK=/dev/shm/hook.sh timeout 300 busybox sh "$APPDIR/run.sh"
+	kill $TP
+	for f in session weston audacity; do cp "$APPDIR/logs/$f.txt" "$RES/touch-$f.txt"; done
+	for f in "$CARD"/touch-*.png; do convert "$f" -rotate 90 "$RES/$(basename "$f")"; done
+	check "touch run: drawn the one safe way"    '[ "$(ls "$RES"/touch-*.png | wc -l)" -gt 3 ] && ! grep -q "no display" "$RES/touch-session.txt"'
+	check "touch run: every tap changed the picture" 'ok=1; p=; for f in $(ls "$RES"/touch-*.png | sort -V); do [ -n "$p" ] && cmp -s "$p" "$f" && ok=0; p=$f; done; [ $ok = 1 ]'
+	check "touch run: nothing left mounted"      '! grep -q /tmp/audacity-mpc /proc/mounts'
+else
+	echo "SKIP touch run: no virtual screen or touch on this machine ($(uname -r), vkms: ${vk:-no})" | tee -a "$RES/result.txt"
+fi
 umount "$CARD"
 exit $fail

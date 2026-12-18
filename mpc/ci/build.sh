@@ -36,6 +36,10 @@ COPY squashfs-root /opt/audacity
 COPY --from=helper /mpc-exit-button /opt/mpc/mpc-exit-button
 COPY session VERSION /opt/mpc/
 COPY asound.conf /etc/asound.conf
+# no internet here: fail at once instead of waiting for a name server (update check at start)
+RUN sed -i 's/^hosts:.*/hosts: files/' /etc/nsswitch.conf
+# session relies on this setting; stop if a weston update drops it
+RUN grep -rlq WESTON_FORCE_RENDERER /usr/lib/aarch64-linux-gnu/libweston-*
 # no GTK here: Audacity then uses Qt's own file dialogs, which follow the screen scale
 RUN rm -rf /opt/audacity/plugins/platformthemes && chmod -R a+rX /opt/audacity && chmod 755 /opt/mpc/* \
  && mkdir -p /Drive
