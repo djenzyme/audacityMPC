@@ -1,0 +1,3 @@
+./Audacity4/Projects/mpc.aup4
+./Audacity4/Projects/mpc.aup4-wal
+./Audacity4/Projects/mpc.aup4-shm

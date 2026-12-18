@@ -1,0 +1,22 @@
+./Launchers/Audacity/README.txt
+./Launchers/Audacity/button.png
+./Launchers/Audacity/launcher.json
+./Launchers/Audacity/logs/audacity.txt
+./Launchers/Audacity/logs/launch.txt
+./Launchers/Audacity/logs/session.txt
+./Launchers/Audacity/logs/sound.txt
+./Launchers/Audacity/logs/weston.txt
+./Launchers/Audacity/run.sh
+./Launchers/Audacity/user/config/Audacity/Audacity4.ini
+./Launchers/Audacity/user/config/audacity4/pluginsettings.cfg
+./Launchers/Audacity/user/config/user-dirs.dirs
+./Launchers/Audacity/user/data/Audacity/Audacity4/SessionData/New Project 2026-12-18 23-51-29 N-1.aup4unsaved
+./Launchers/Audacity/user/data/Audacity/Audacity4/SessionData/New Project 2026-12-18 23-51-29 N-1.aup4unsaved-shm
+./Launchers/Audacity/user/data/Audacity/Audacity4/SessionData/New Project 2026-12-18 23-51-29 N-1.aup4unsaved-wal
+./Launchers/Audacity/user/data/Audacity/Audacity4/known_audio_plugins.json
+./Launchers/Audacity/user/data/Audacity/Audacity4/logs/Audacity_261218_235127.log
+./Launchers/Audacity/user/data/Audacity/Audacity4/session/session.json
+./Samples/test tone.wav
+./hook.sh
+./shot-15.png
+./shot-25.png

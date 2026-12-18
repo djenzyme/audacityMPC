@@ -1,0 +1,13 @@
+session Fri Dec 18 23:51:26 UTC 2026 v1.0.1
+/dev/loop0 /Drive exfat rw,nosuid,nodev,noexec,relatime,fmask=0022,dmask=0022,iocharset=utf8,errors=remount-ro 0 0
+/dev/loop0      3.0G  295M  2.8G  10% /Drive
+drive: read/write OK
+weston: seat=noop renderer=gl
+ALSA lib confmisc.c:165:(snd_config_get_card) Cannot get card index for 0
+inputs: cannot open the sound device: No such file or directory
+recording from channels 0 and 1 of 0, gain 1.0000
+Audacity pid 10842
+ALSA lib seq_hw.c:528:(snd_seq_hw_open) open /dev/snd/seq failed: No such file or directory
+exit-button: cannot open ALSA sequencer
+cannot open /dev/input/event2: No such file or directory
+Audacity ended by signal 15

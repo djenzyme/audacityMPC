@@ -1,0 +1,19 @@
+card: exFAT
+PASS MPC software stopped, then restarted
+PASS drive writable from inside
+PASS display server started
+PASS still running when told to quit
+PASS screenshots taken
+PASS project data written on the drive
+PASS nothing left mounted
+PASS RAM copy and lock removed
+PASS files on the drive untouched
+PASS touch run: drawn the one safe way
+PASS touch run: every tap changed the picture
+PASS touch run: project saved under the typed name
+PASS touch run: menu stays open when switched to with one tap
+PASS touch run: MPC buttons reach Audacity
+PASS touch run: PLAY START goes to the beginning, then plays
+PASS touch run: nothing left mounted
+PASS no log files written with LOGS=0
+PASS third run: nothing left mounted

@@ -1,0 +1,4 @@
+Audacity launch Fri Dec 18 23:51:19 UTC 2026, drive: /media/MPC TEST
+unpacked to RAM: 857.1M
+session ended with status 0
+restarting MPC software

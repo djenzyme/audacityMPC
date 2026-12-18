@@ -1,0 +1,23 @@
+ready
+tap 667 363 -> panel 929 980
+tap 892 646 -> panel 1653 620
+tap 892 646 -> panel 1653 620
+tap 892 646 -> panel 1653 620
+tap 21 18 -> panel 46 2014
+tap 150 18 -> panel 46 1808
+tap 490 18 -> panel 46 1264
+tap 530 180 -> panel 460 1200
+tap 395 18 -> panel 46 1416
+tap 614 18 -> panel 46 1065
+tap 1100 700 -> panel 1792 288
+tap 21 18 -> panel 46 2014
+tap 60 225 -> panel 576 1952
+tap 745 229 -> panel 586 856
+tap 936 101 -> panel 258 550
+tap 407 229 -> panel 586 1396
+tap 1180 165 -> panel 422 160
+tap 21 18 -> panel 46 2014
+tap 60 102 -> panel 261 1952
+tap 440 228 -> panel 583 1344
+tap 921 636 -> panel 1628 574
+tap 1244 119 -> panel 304 57

@@ -1,0 +1,2 @@
+cat: /proc/asound/card0/stream0: No such file or directory
+Invalid card number '0'.

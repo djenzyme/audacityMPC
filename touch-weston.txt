@@ -1,0 +1,177 @@
+==== seat=noop renderer=gl
+Date: 2026-12-18 UTC
+[23:52:18.253] weston 13.0.0
+               https://wayland.freedesktop.org
+               Bug reports to: https://gitlab.freedesktop.org/wayland/weston/issues/
+               Build: 13.0.0
+[23:52:18.253] Command line: weston --config=/tmp/weston.ini --backend=drm --renderer=gl --socket=wayland-mpc --drm-device=card0 --debug
+[23:52:18.253] OS: Linux, 7.0.0-1020-azure, #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:19:17 UTC 2026, aarch64
+[23:52:18.253] Flight recorder: enabled
+[23:52:18.253] Using config file '/tmp/weston.ini'
+WARNING: debug protocol has been enabled. This is a potential denial-of-service attack vector and information leak.
+[23:52:18.254] Output repaint window is 7 ms maximum.
+[23:52:18.254] Loading module '/usr/lib/aarch64-linux-gnu/libweston-13/drm-backend.so'
+[23:52:18.254] initializing drm backend
+[23:52:18.254] Trying libseat launcher...
+[23:52:18.255] [libseat/libseat.c:62] Seat opened with backend 'noop'
+[23:52:18.255] libseat: session control granted
+[23:52:18.255] using /dev/dri/card0
+[23:52:18.255] DRM: supports atomic modesetting
+[23:52:18.255] DRM: supports GBM modifiers
+[23:52:18.255] DRM: does not support async page flipping
+[23:52:18.255] DRM: supports picture aspect ratio
+MESA-LOADER: failed to retrieve device information
+MESA-LOADER: failed to retrieve device information
+MESA-LOADER: failed to retrieve device information
+MESA-LOADER: failed to retrieve device information
+MESA-LOADER: failed to retrieve device information
+MESA-LOADER: failed to retrieve device information
+MESA-LOADER: failed to retrieve device information
+MESA-LOADER: failed to retrieve device information
+MESA-LOADER: failed to retrieve device information
+[23:52:18.276] Loading module '/usr/lib/aarch64-linux-gnu/libweston-13/gl-renderer.so'
+[23:52:18.277] warning: failed to query rendering device from EGL
+[23:52:18.277] EGL version: 1.5
+[23:52:18.277] EGL vendor: Mesa Project
+[23:52:18.277] EGL client APIs: OpenGL OpenGL_ES 
+[23:52:18.277] EGL features:
+               EGL Wayland extension: no
+               context priority: no
+               buffer age: yes
+               partial update: no
+               swap buffers with damage: no
+               configless context: yes
+               surfaceless context: yes
+               dmabuf support: modifiers
+[23:52:18.300] GL version: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5
+[23:52:18.300] GLSL version: OpenGL ES GLSL ES 3.20
+[23:52:18.300] GL vendor: Mesa
+[23:52:18.300] GL renderer: llvmpipe (LLVM 20.1.2, 128 bits)
+[23:52:18.307] GL ES 3.2 - renderer features:
+               read-back format: ARGB8888
+               glReadPixels supports y-flip: yes
+               wl_shm 10 bpc formats: yes
+               wl_shm 16 bpc formats: yes
+               wl_shm half-float formats: yes
+               internal R and RG formats: yes
+               OES_EGL_image_external: yes
+[23:52:18.307] Using GL renderer
+[23:52:18.310] event1  - Microsoft Vmbus HID-compliant Mouse: is tagged by udev as: Mouse
+[23:52:18.310] event1  - Microsoft Vmbus HID-compliant Mouse: device is a pointer
+[23:52:18.311] event0  - AT Translated Set 2 keyboard: is tagged by udev as: Keyboard
+[23:52:18.311] event0  - AT Translated Set 2 keyboard: device is a keyboard
+[23:52:18.312] event2  - Fake ILI210x Touchscreen: is tagged by udev as: Touchscreen
+[23:52:18.312] event2  - Fake ILI210x Touchscreen: device is a touch device
+[23:52:18.312] libinput: configuring device "Microsoft Vmbus HID-compliant Mouse".
+[23:52:18.312] input device event1 has no enabled output associated (none named), skipping calibration for now.
+[23:52:18.315] libinput: configuring device "AT Translated Set 2 keyboard".
+[23:52:18.315] Touchscreen - Fake ILI210x Touchscreen - /sys/devices/virtual/input/input2/event2
+[23:52:18.315] libinput: configuring device "Fake ILI210x Touchscreen".
+[23:52:18.315] input device event2 has no enabled output associated (none named), skipping calibration for now.
+[23:52:18.315] DRM: head 'Virtual-2' found, connector 52 is connected, EDID make 'unknown', model 'unknown', serial ''
+               Supported EOTF modes: SDR
+[23:52:18.315] Registered plugin API 'weston_drm_output_api_v1' of size 40
+[23:52:18.315] Registered plugin API 'weston_drm_virtual_output_api_v2' of size 48
+[23:52:18.315] Color manager: no-op
+[23:52:18.315] Output 'Virtual-2' attempts EOTF mode: SDR
+[23:52:18.315] Output 'Virtual-2' using color profile: stock sRGB color profile
+[23:52:18.315] Chosen EGL config details: id:  31 rgba: 8 8 8 0 buf: 24 dep:  0 stcl: 0 int: 1-1 type: win vis_id: XRGB8888 (0x34325258)
+[23:52:18.316] Output Virtual-2 (crtc 44) video modes:
+               1024x768@60.0, preferred, 65.0 MHz
+               4096x2160@60.0, 556.7 MHz
+               4096x2160@59.9, 556.2 MHz
+               2560x1600@60.0, 348.5 MHz
+               2560x1600@60.0, 268.5 MHz
+               1920x1440@60.0, 234.0 MHz
+               1856x1392@60.0, 218.2 MHz
+               1792x1344@60.0, 204.8 MHz
+               2048x1152@60.0, 162.0 MHz
+               1920x1200@59.9, 193.2 MHz
+               1920x1200@60.0, 154.0 MHz
+               1920x1080@60.0, 148.5 MHz
+               1600x1200@60.0, 162.0 MHz
+               1680x1050@60.0, 146.2 MHz
+               1680x1050@59.9, 119.0 MHz
+               1400x1050@60.0, 121.8 MHz
+               1400x1050@59.9, 101.0 MHz
+               1600x900@60.0, 108.0 MHz
+               1280x1024@60.0, 108.0 MHz
+               1440x900@59.9, 106.5 MHz
+               1440x900@59.9, 88.8 MHz
+               1280x960@60.0, 108.0 MHz
+               1366x768@59.8, 85.5 MHz
+               1366x768@60.0, 72.0 MHz
+               1360x768@60.0, 85.5 MHz
+               1280x800@59.8, 83.5 MHz
+               1280x800@59.9, 71.0 MHz
+               1280x768@59.9, 79.5 MHz
+               1280x768@60.0, 68.2 MHz
+               1280x720@60.0, 74.2 MHz
+               800x600@60.3, 40.0 MHz
+               800x600@56.2, 36.0 MHz
+               848x480@60.0, 33.8 MHz
+               640x480@59.9, 25.2 MHz
+               800x1280@60.1, current, 73.0 MHz
+[23:52:18.316] associating input device event1 with output Virtual-2 (none by udev)
+[23:52:18.316] associating input device event0 with output Virtual-2 (none by udev)
+[23:52:18.316] associating input device event2 with output Virtual-2 (none by udev)
+[23:52:18.316] Output 'Virtual-2' enabled with head(s) Virtual-2
+[23:52:18.316] Compositor capabilities:
+               arbitrary surface rotation: yes
+               screen capture uses y-flip: yes
+               cursor planes: yes
+               arbitrary resolutions: no
+               view mask clipping: yes
+               explicit sync: yes
+               color operations: yes
+               presentation clock: CLOCK_MONOTONIC, id 1
+               presentation clock resolution: 0.000000001 s
+[23:52:18.316] Loading module '/usr/lib/aarch64-linux-gnu/weston/kiosk-shell.so'
+[23:52:18.391] Warning: computed repaint delay for output [Virtual-2] is abnormal: -219862 msec
+Failed to initialize glamor, falling back to sw
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Could not resolve keysym XF86CameraAccessEnable
+> Warning:          Could not resolve keysym XF86CameraAccessDisable
+> Warning:          Could not resolve keysym XF86CameraAccessToggle
+> Warning:          Could not resolve keysym XF86NextElement
+> Warning:          Could not resolve keysym XF86PreviousElement
+> Warning:          Could not resolve keysym XF86AutopilotEngageToggle
+> Warning:          Could not resolve keysym XF86MarkWaypoint
+> Warning:          Could not resolve keysym XF86Sos
+> Warning:          Could not resolve keysym XF86NavChart
+> Warning:          Could not resolve keysym XF86FishingChart
+> Warning:          Could not resolve keysym XF86SingleRangeRadar
+> Warning:          Could not resolve keysym XF86DualRangeRadar
+> Warning:          Could not resolve keysym XF86RadarOverlay
+> Warning:          Could not resolve keysym XF86TraditionalSonar
+> Warning:          Could not resolve keysym XF86ClearvuSonar
+> Warning:          Could not resolve keysym XF86SidevuSonar
+> Warning:          Could not resolve keysym XF86NavInfo
+Errors from xkbcomp are not fatal to the X server
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 708, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Could not resolve keysym XF86CameraAccessEnable
+> Warning:          Could not resolve keysym XF86CameraAccessDisable
+> Warning:          Could not resolve keysym XF86CameraAccessToggle
+> Warning:          Could not resolve keysym XF86NextElement
+> Warning:          Could not resolve keysym XF86PreviousElement
+> Warning:          Could not resolve keysym XF86AutopilotEngageToggle
+> Warning:          Could not resolve keysym XF86MarkWaypoint
+> Warning:          Could not resolve keysym XF86Sos
+> Warning:          Could not resolve keysym XF86NavChart
+> Warning:          Could not resolve keysym XF86FishingChart
+> Warning:          Could not resolve keysym XF86SingleRangeRadar
+> Warning:          Could not resolve keysym XF86DualRangeRadar
+> Warning:          Could not resolve keysym XF86RadarOverlay
+> Warning:          Could not resolve keysym XF86TraditionalSonar
+> Warning:          Could not resolve keysym XF86ClearvuSonar
+> Warning:          Could not resolve keysym XF86SidevuSonar
+> Warning:          Could not resolve keysym XF86NavInfo
+Errors from xkbcomp are not fatal to the X server
+XIO:  fatal IO error 4 (Interrupted system call) on X server ":5"
+      after 9662 requests (9662 known processed) with 0 events remaining.
+[23:54:01.867] caught signal 15
+[23:54:01.867] event1  - Microsoft Vmbus HID-compliant Mouse: device removed
+[23:54:01.881] event0  - AT Translated Set 2 keyboard: device removed
+[23:54:01.889] event2  - Fake ILI210x Touchscreen: device removed
